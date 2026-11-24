@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: sports-car
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a78c6e971d377024db5a689b2f3a4ffc, type: 3}
+      propertyPath: m_TagString
+      value: ARObject
+      objectReference: {fileID: 0}
     - target: {fileID: 1151388028547126963, guid: a78c6e971d377024db5a689b2f3a4ffc, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.2
