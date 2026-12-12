@@ -21,9 +21,9 @@ MonoBehaviour:
       m_GuidLow: 4846642083563420877
       m_GuidHigh: 16394607017641222071
     m_SerializedTextureGuid:
-      m_GuidLow: 13719099427320571139
-      m_GuidHigh: 3347683503532186315
+      m_GuidLow: 3324983279497563346
+      m_GuidHigh: 630211398156835608
     m_Size: {x: 0.15, y: 0.15}
     m_SpecifySize: 1
-    m_Name: Marker_PlanetEarth
+    m_Name: Marker_modherboard
     m_Texture: {fileID: 0}

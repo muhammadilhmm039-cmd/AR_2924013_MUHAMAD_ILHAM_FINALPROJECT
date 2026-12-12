@@ -20,9 +20,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Pertemuan12_ARInteraction.unity
     guid: f40daab1db1ebfb4790f1f821bb88053
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/pertemuan 13.unity
     guid: 0aac82ba1e1ee014b873901cd17cfcb6
+  - enabled: 1
+    path: Assets/Scenes/UAS_Motherboard.unity
+    guid: bd91c02a8cb30234aab57f341866efc4
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 53cc0c33b066bf240976715642c80254, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
