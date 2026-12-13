@@ -1,15 +1,13 @@
-
 using UnityEngine;
+using UnityEngine.XR.ARFoundation;
 
 public class ARObjectController : MonoBehaviour
 {
     [Header("Target AR")]
-    public Transform targetObject;
-    public string targetTag = "ARObject";
+    public Transform targetObject;      // root prefab = objek ARTrackedImage
 
     [Header("Rotation")]
     public float rotateStep = 15f;
-    public bool rotateChild = true;
 
     [Header("Scale")]
     public float scaleFactor = 1.15f;
@@ -19,7 +17,7 @@ public class ARObjectController : MonoBehaviour
     [Header("Optional Feedback")]
     public AudioSource audioSource;
 
-    private Transform scaleOwner;
+    private Transform modelOwner;
     private Vector3 initialScale = Vector3.one;
 
     void Start()
@@ -27,26 +25,21 @@ public class ARObjectController : MonoBehaviour
         FindTargetIfNeeded();
     }
 
-    // Menerima target dari MotherboardTracking
     public void SetTarget(Transform newTarget)
     {
         targetObject = newTarget;
-
-        scaleOwner = null;
-        initialScale = Vector3.one;
-
+        modelOwner = null;
         Debug.Log("Target Motherboard berhasil dihubungkan!");
     }
 
+    // Target dicari lewat ARTrackedImage (tidak memakai tag)
     public void FindTargetIfNeeded()
     {
         if (targetObject != null) return;
 
-        GameObject found =
-            GameObject.FindGameObjectWithTag(targetTag);
-
-        if (found != null)
-            SetTarget(found.transform);
+        ARTrackedImage img = FindFirstObjectByType<ARTrackedImage>();
+        if (img != null)
+            SetTarget(img.transform);
     }
 
     private bool TargetReady()
@@ -54,50 +47,63 @@ public class ARObjectController : MonoBehaviour
         if (targetObject == null)
             FindTargetIfNeeded();
 
-        if (targetObject == null)
+        if (targetObject == null || targetObject.childCount == 0)
         {
             Debug.LogWarning("Target AR belum ditemukan!");
             return false;
         }
 
+        Transform model = GetModel();
+        if (modelOwner != model)
+        {
+            modelOwner = model;
+            initialScale = model.localScale;
+        }
         return true;
     }
 
-    // Mengambil model Child, bukan Parent tracking
-    private Transform GetModelTarget()
+    // Model = child pertama dari root tracking
+    private Transform GetModel()
     {
-        if (rotateChild && targetObject.childCount > 0)
-            return targetObject.GetChild(0);
+        return targetObject.GetChild(0);
+    }
 
-        return targetObject;
+    private Vector3 GetCenter(Transform model)
+    {
+        Renderer[] rs = model.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return model.position;
+
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++)
+            b.Encapsulate(rs[i].bounds);
+
+        return b.center;
+    }
+
+    // Putar seperti kipas: poros = sumbu atas marker (root.up), titik putar = tengah model
+    private void Spin(float angle)
+    {
+        Transform model = GetModel();
+        model.RotateAround(GetCenter(model), targetObject.up, angle);
     }
 
     public void RotateLeft()
     {
         if (!TargetReady()) return;
-
-        GetModelTarget().Rotate(
-            0f, -rotateStep, 0f, Space.Self
-        );
-
+        Spin(-rotateStep);
         PlayFeedback();
     }
 
     public void RotateRight()
     {
         if (!TargetReady()) return;
-
-        GetModelTarget().Rotate(
-            0f, rotateStep, 0f, Space.Self
-        );
-
+        Spin(rotateStep);
         PlayFeedback();
     }
 
     public void ScaleUp()
     {
         if (!TargetReady()) return;
-
         ApplyScale(scaleFactor);
         PlayFeedback();
     }
@@ -105,32 +111,18 @@ public class ARObjectController : MonoBehaviour
     public void ScaleDown()
     {
         if (!TargetReady()) return;
-
         ApplyScale(1f / scaleFactor);
         PlayFeedback();
     }
 
     private void ApplyScale(float factor)
     {
-        Transform model = GetModelTarget();
+        Transform model = GetModel();
 
-        if (scaleOwner != model)
-        {
-            scaleOwner = model;
-            initialScale = model.localScale;
-        }
+        float currentRatio = model.localScale.x / initialScale.x;
+        float desiredRatio = Mathf.Clamp(currentRatio * factor, minScale, maxScale);
 
-        float currentRatio =
-            model.localScale.x / initialScale.x;
-
-        float desiredRatio = Mathf.Clamp(
-            currentRatio * factor,
-            minScale,
-            maxScale
-        );
-
-        model.localScale =
-            initialScale * desiredRatio;
+        model.localScale = initialScale * desiredRatio;
     }
 
     private void PlayFeedback()
